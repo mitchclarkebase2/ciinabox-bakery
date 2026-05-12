@@ -13,6 +13,7 @@ try
   $BucketRegion    = $ENV:BUCKET_REGION
   $CookbookVersion = $ENV:CB_BUILD_NO
   $ChefPath        = $ENV:CHEF_PATH
+  $S3Endpoint      = "https://s3.$BucketRegion.amazonaws.com"
 
   if([string]::IsNullOrEmpty($SourceBucket) -And [string]::IsNullOrEmpty($CookbookVersion)) {
     Write-Output "INFO: No Cookbooks to download...this instance must have existing cookbooks"
@@ -21,10 +22,10 @@ try
 
   try {
     Write-Output "INFO: Downloading cookbooks from s3 location: $SourceBucket/$ChefPath/$CookbookVersion/cookbooks.tar.gz"
-    Read-S3Object -Region $BucketRegion -BucketName $SourceBucket -Key /$ChefPath/$CookbookVersion/cookbooks.tar.gz -File $GzipPath
+    Read-S3Object -Region $BucketRegion -BucketName $SourceBucket -Key /$ChefPath/$CookbookVersion/cookbooks.tar.gz -File $GzipPath -EndpointUrl $S3Endpoint
   } catch {
     Write-Output "INFO: Cookbooks not found, downloading chef bundle from s3 location: $SourceBucket/$ChefPath/$CookbookVersion/chef-bundle.tar.gz"
-    Read-S3Object -Region $BucketRegion -BucketName $SourceBucket -Key /$ChefPath/$CookbookVersion/chef-bundle.tar.gz -File $GzipPath
+    Read-S3Object -Region $BucketRegion -BucketName $SourceBucket -Key /$ChefPath/$CookbookVersion/chef-bundle.tar.gz -File $GzipPath -EndpointUrl $S3Endpoint
   }
 
   Write-Output "INFO: Deleting dir $CookbookDir"
